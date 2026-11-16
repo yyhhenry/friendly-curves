@@ -4,18 +4,24 @@ Browser-based asymmetric encryption tool ("非对称加密小工具"). Encrypts/
 
 ## Commands
 
-- `bun run dev` — start Vite dev server with HMR
-- `bun run build` — typecheck (`tsc -b`) then production build to `dist/`
-- `bun run lint` — ESLint
-- `bun run format` — Prettier (no semicolons, double quotes, LF line endings, Tailwind class sorting)
-- `bun run typecheck` — typecheck only (`tsc --noEmit`)
-- `bun run preview` — serve production build locally
+工具链为 [Vite+](https://viteplus.dev/guide/)（全局 `vp` CLI），包管理器 pnpm（不声明 `packageManager`，由 `vp` 按 lockfile 识别并提供最新 pnpm；CF 构建用 `wrangler.toml` 的 `PNPM_VERSION` 锁定版本）。
+
+```bash
+vp install       # 安装依赖
+vp dev           # 启动开发服务器（HMR）
+vp run build     # tsc -b && vp build，产出 dist/
+vp preview       # 本地预览生产构建
+vp check         # 格式 + lint + 类型检查
+vp check --fix   # 自动格式化并修复
+```
+
+`vp dev` / `vp build` / `vp check` 等是内置命令；`package.json` 中的脚本用 `vp run <script>` 运行。pre-commit hook（`.vite-hooks/pre-commit`）会对暂存文件执行 `vp check --fix`。
 
 No test framework is configured.
 
 ## Architecture
 
-Single-page React 19 app built with Vite 7 + Tailwind CSS 4. No routing — the UI is two tabs in one component.
+Single-page React 19 app built with Vite+ 1.6 (Vite 8 core) + Tailwind CSS 4. No routing — the UI is two tabs in one component.
 
 Key files:
 
@@ -29,6 +35,7 @@ Private key persisted to `localStorage` under `"friendly-curves-private-key"`.
 
 ## Code Style
 
-- Prettier enforced: no semicolons, double quotes, 2-space indent, `es5` trailing commas, `lf` line endings.
+- Oxfmt / Oxlint 默认配置（`vite.config.ts` 中的 `fmt` / `lint`），不要为模仿旧风格添加覆盖项
+- TypeScript 严格模式：`noUnusedLocals`、`noUnusedParameters`、`verbatimModuleSyntax`
 - `@/` path alias maps to `src/` (configured in both `vite.config.ts` and `tsconfig.json`).
-- shadcn/ui components added via `bunx --bun shadcn@latest add <component>`.
+- shadcn/ui components added via `vp dlx shadcn@latest add <component>`.
