@@ -4,18 +4,25 @@
 
 ## Development
 
+Toolchain is [Vite+](https://viteplus.dev/guide/); install the global `vp` CLI first (`curl -fsSL https://vite.plus | bash`). Then:
+
+```bash
+vp install
+vp dev
+```
+
 To add components to your app, run the following command:
 
 ```bash
-bunx --bun shadcn@latest add button
+vp dlx shadcn@latest add button
 ```
 
 To use the components in your app, import them as follows:
 
 ```tsx
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 ```
 
 ## Cloudflare Pages
 
-Set the build command to `bun install && bun run build` and the publish directory to `dist`. Environment variables (`BUN_VERSION`, `SKIP_DEPENDENCY_INSTALL`) are configured in `wrangler.toml`.
+Set the build command to `pnpm run build` and the publish directory to `dist`. The pnpm version for builds is pinned by `PNPM_VERSION` in `wrangler.toml`.

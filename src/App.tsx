@@ -1,18 +1,12 @@
-import { useState, useEffect, useCallback } from "react"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
+import { useState, useEffect, useCallback } from "react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import {
   Copy,
   Check,
@@ -29,8 +23,8 @@ import {
   Sun,
   Moon,
   Monitor,
-} from "lucide-react"
-import { useTheme } from "@/components/theme-provider"
+} from "lucide-react";
+import { useTheme } from "@/components/theme-provider";
 import {
   generateKeyPair,
   getPublicKeyFromPrivate,
@@ -40,24 +34,24 @@ import {
   privateKeyToBase64,
   base64ToPublicKey,
   base64ToPrivateKey,
-} from "@/lib/crypto"
+} from "@/lib/crypto";
 
 function CopyButton({
   text,
   label,
   onBeforeCopy,
 }: {
-  text: string
-  label?: string
-  onBeforeCopy?: () => boolean
+  text: string;
+  label?: string;
+  onBeforeCopy?: () => boolean;
 }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(false);
   const handleCopy = async () => {
-    if (onBeforeCopy && !onBeforeCopy()) return
-    await navigator.clipboard.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+    if (onBeforeCopy && !onBeforeCopy()) return;
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
   return (
     <Button variant="outline" size="sm" onClick={handleCopy}>
       {copied ? (
@@ -70,38 +64,38 @@ function CopyButton({
         </>
       )}
     </Button>
-  )
+  );
 }
 
 function SendTab() {
-  const [receiverPubKey, setReceiverPubKey] = useState("")
-  const [message, setMessage] = useState("")
-  const [ciphertext, setCiphertext] = useState("")
-  const [error, setError] = useState("")
-  const [encrypting, setEncrypting] = useState(false)
+  const [receiverPubKey, setReceiverPubKey] = useState("");
+  const [message, setMessage] = useState("");
+  const [ciphertext, setCiphertext] = useState("");
+  const [error, setError] = useState("");
+  const [encrypting, setEncrypting] = useState(false);
 
   const isPubKeyValid = () => {
     try {
-      const bytes = base64ToPublicKey(receiverPubKey.trim())
-      return bytes.length === 32
+      const bytes = base64ToPublicKey(receiverPubKey.trim());
+      return bytes.length === 32;
     } catch {
-      return false
+      return false;
     }
-  }
+  };
 
   const handleEncrypt = async () => {
-    setError("")
-    setEncrypting(true)
+    setError("");
+    setEncrypting(true);
     try {
-      const pubKey = base64ToPublicKey(receiverPubKey.trim())
-      const result = await encrypt(message, pubKey)
-      setCiphertext(result)
+      const pubKey = base64ToPublicKey(receiverPubKey.trim());
+      const result = await encrypt(message, pubKey);
+      setCiphertext(result);
     } catch {
-      setError("加密失败，请检查公钥是否正确")
+      setError("加密失败，请检查公钥是否正确");
     } finally {
-      setEncrypting(false)
+      setEncrypting(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-4">
@@ -110,24 +104,20 @@ function SendTab() {
           <CardTitle className="flex items-center gap-2">
             <Badge>第一步</Badge> 粘贴对方的公钥
           </CardTitle>
-          <CardDescription>
-            让接收方在「我要接收」页面生成密钥对，然后把公钥发给你
-          </CardDescription>
+          <CardDescription>让接收方在「我要接收」页面生成密钥对，然后把公钥发给你</CardDescription>
         </CardHeader>
         <CardContent>
           <Input
             placeholder="在此粘贴接收方的公钥..."
             value={receiverPubKey}
             onChange={(e) => {
-              setReceiverPubKey(e.target.value)
-              setCiphertext("")
-              setError("")
+              setReceiverPubKey(e.target.value);
+              setCiphertext("");
+              setError("");
             }}
           />
           {receiverPubKey && !isPubKeyValid() && (
-            <p className="mt-2 text-xs text-destructive">
-              公钥格式不正确，请检查是否完整复制
-            </p>
+            <p className="mt-2 text-xs text-destructive">公钥格式不正确，请检查是否完整复制</p>
           )}
         </CardContent>
       </Card>
@@ -137,17 +127,15 @@ function SendTab() {
           <CardTitle className="flex items-center gap-2">
             <Badge>第二步</Badge> 输入要加密的内容
           </CardTitle>
-          <CardDescription>
-            写下你想要加密发送的消息，只有持有对应私钥的人才能解密
-          </CardDescription>
+          <CardDescription>写下你想要加密发送的消息，只有持有对应私钥的人才能解密</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Textarea
             placeholder="在此输入要加密的内容..."
             value={message}
             onChange={(e) => {
-              setMessage(e.target.value)
-              setCiphertext("")
+              setMessage(e.target.value);
+              setCiphertext("");
             }}
             rows={4}
           />
@@ -158,13 +146,9 @@ function SendTab() {
             >
               <Lock className="size-4" /> {encrypting ? "加密中..." : "加密"}
             </Button>
-            {!isPubKeyValid() && (
-              <p className="text-xs text-muted-foreground">请输入公钥</p>
-            )}
+            {!isPubKeyValid() && <p className="text-xs text-muted-foreground">请输入公钥</p>}
             {isPubKeyValid() && !message.trim() && (
-              <p className="text-xs text-muted-foreground">
-                请输入要加密的内容
-              </p>
+              <p className="text-xs text-muted-foreground">请输入要加密的内容</p>
             )}
           </div>
           {error && <p className="text-xs text-destructive">{error}</p>}
@@ -182,107 +166,94 @@ function SendTab() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Textarea
-              readOnly
-              value={ciphertext}
-              rows={4}
-              className="font-mono text-xs"
-            />
+            <Textarea readOnly value={ciphertext} rows={4} className="font-mono text-xs" />
             <CopyButton text={ciphertext} label="复制密文" />
           </CardContent>
         </Card>
       )}
     </div>
-  )
+  );
 }
 
-const LOCALSTORAGE_KEY = "friendly-curves-private-key"
+const LOCALSTORAGE_KEY = "friendly-curves-private-key";
 
 function ReceiveTab() {
   const [keyPair, setKeyPair] = useState<{
-    privateKey: Uint8Array
-    publicKey: Uint8Array
-  } | null>(null)
-  const [showPrivateKey, setShowPrivateKey] = useState(false)
-  const [privateKeyInput, setPrivateKeyInput] = useState("")
-  const [ciphertext, setCiphertext] = useState("")
-  const [plaintext, setPlaintext] = useState("")
-  const [error, setError] = useState("")
-  const [decrypting, setDecrypting] = useState(false)
-  const [restoreMode, setRestoreMode] = useState(false)
+    privateKey: Uint8Array;
+    publicKey: Uint8Array;
+  } | null>(null);
+  const [showPrivateKey, setShowPrivateKey] = useState(false);
+  const [privateKeyInput, setPrivateKeyInput] = useState("");
+  const [ciphertext, setCiphertext] = useState("");
+  const [plaintext, setPlaintext] = useState("");
+  const [error, setError] = useState("");
+  const [decrypting, setDecrypting] = useState(false);
+  const [restoreMode, setRestoreMode] = useState(false);
 
-  const applyKeyPair = useCallback(
-    (kp: { privateKey: Uint8Array; publicKey: Uint8Array }) => {
-      setKeyPair(kp)
-      localStorage.setItem(LOCALSTORAGE_KEY, privateKeyToBase64(kp.privateKey))
-      setShowPrivateKey(false)
-      setCiphertext("")
-      setPlaintext("")
-      setError("")
-      setRestoreMode(false)
-    },
-    []
-  )
+  const applyKeyPair = useCallback((kp: { privateKey: Uint8Array; publicKey: Uint8Array }) => {
+    setKeyPair(kp);
+    localStorage.setItem(LOCALSTORAGE_KEY, privateKeyToBase64(kp.privateKey));
+    setShowPrivateKey(false);
+    setCiphertext("");
+    setPlaintext("");
+    setError("");
+    setRestoreMode(false);
+  }, []);
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(LOCALSTORAGE_KEY)
+      const stored = localStorage.getItem(LOCALSTORAGE_KEY);
       if (stored) {
-        const privKey = base64ToPrivateKey(stored)
+        const privKey = base64ToPrivateKey(stored);
         if (privKey.length === 32) {
-          const pubKey = getPublicKeyFromPrivate(privKey)
-          setKeyPair({ privateKey: privKey, publicKey: pubKey })
+          const pubKey = getPublicKeyFromPrivate(privKey);
+          setKeyPair({ privateKey: privKey, publicKey: pubKey });
         }
       }
     } catch {
       /* ignore invalid data */
     }
-  }, [])
+  }, []);
 
   const handleGenerate = () => {
-    const kp = generateKeyPair()
-    applyKeyPair(kp)
-  }
+    const kp = generateKeyPair();
+    applyKeyPair(kp);
+  };
 
   const handleClear = () => {
-    if (
-      !confirm("确定要清除本地保存的密钥对吗？清除后将无法解密之前加密的消息。")
-    )
-      return
-    localStorage.removeItem(LOCALSTORAGE_KEY)
-    setKeyPair(null)
-    setShowPrivateKey(false)
-    setCiphertext("")
-    setPlaintext("")
-    setError("")
-  }
+    if (!confirm("确定要清除本地保存的密钥对吗？清除后将无法解密之前加密的消息。")) return;
+    localStorage.removeItem(LOCALSTORAGE_KEY);
+    setKeyPair(null);
+    setShowPrivateKey(false);
+    setCiphertext("");
+    setPlaintext("");
+    setError("");
+  };
 
   const handleRestore = () => {
     try {
-      const privKey = base64ToPrivateKey(privateKeyInput.trim())
-      if (privKey.length !== 32) throw new Error("invalid length")
-      const pubKey = getPublicKeyFromPrivate(privKey)
-      applyKeyPair({ privateKey: privKey, publicKey: pubKey })
+      const privKey = base64ToPrivateKey(privateKeyInput.trim());
+      if (privKey.length !== 32) throw new Error("invalid length");
+      const pubKey = getPublicKeyFromPrivate(privKey);
+      applyKeyPair({ privateKey: privKey, publicKey: pubKey });
     } catch {
-      setError("私钥格式不正确，请检查是否完整复制")
+      setError("私钥格式不正确，请检查是否完整复制");
     }
-  }
+  };
 
   const handleDecrypt = async () => {
-    if (!keyPair) return
-    setError("")
-    setDecrypting(true)
+    if (!keyPair) return;
+    setError("");
+    setDecrypting(true);
     try {
-      const result = await decrypt(ciphertext.trim(), keyPair.privateKey)
-      setPlaintext(result)
+      const result = await decrypt(ciphertext.trim(), keyPair.privateKey);
+      setPlaintext(result);
     } catch {
-      setError(
-        "解密失败。请确认：1) 密文是否完整复制 2) 是否使用了正确的密钥对"
-      )
+      setError("解密失败。请确认：1) 密文是否完整复制 2) 是否使用了正确的密钥对");
     } finally {
-      setDecrypting(false)
+      setDecrypting(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-4">
@@ -306,10 +277,7 @@ function ReceiveTab() {
               </Button>
             )}
             {!keyPair && (
-              <Button
-                variant="outline"
-                onClick={() => setRestoreMode(!restoreMode)}
-              >
+              <Button variant="outline" onClick={() => setRestoreMode(!restoreMode)}>
                 从已有私钥恢复
               </Button>
             )}
@@ -320,8 +288,8 @@ function ReceiveTab() {
                 placeholder="粘贴之前保存的私钥..."
                 value={privateKeyInput}
                 onChange={(e) => {
-                  setPrivateKeyInput(e.target.value)
-                  setError("")
+                  setPrivateKeyInput(e.target.value);
+                  setError("");
                 }}
               />
               <Button variant="outline" size="sm" onClick={handleRestore}>
@@ -329,9 +297,7 @@ function ReceiveTab() {
               </Button>
             </div>
           )}
-          {error && !ciphertext && (
-            <p className="text-xs text-destructive">{error}</p>
-          )}
+          {error && !ciphertext && <p className="text-xs text-destructive">{error}</p>}
           <Alert>
             <Info className="size-4" />
             <AlertTitle>关于私钥</AlertTitle>
@@ -358,10 +324,7 @@ function ReceiveTab() {
             <div className="rounded-md bg-muted p-3 font-mono text-xs break-all select-all">
               {publicKeyToBase64(keyPair.publicKey)}
             </div>
-            <CopyButton
-              text={publicKeyToBase64(keyPair.publicKey)}
-              label="复制公钥"
-            />
+            <CopyButton text={publicKeyToBase64(keyPair.publicKey)} label="复制公钥" />
           </CardContent>
         </Card>
       )}
@@ -404,7 +367,7 @@ function ReceiveTab() {
                   label="复制私钥"
                   onBeforeCopy={() =>
                     confirm(
-                      "⚠️ 注意：复制私钥仅在你学习算法原理或需要长期保存密钥时才有必要。\n\n请确保不要将私钥发送给任何人！\n\n确定要复制吗？"
+                      "⚠️ 注意：复制私钥仅在你学习算法原理或需要长期保存密钥时才有必要。\n\n请确保不要将私钥发送给任何人！\n\n确定要复制吗？",
                     )
                   }
                 />
@@ -431,23 +394,17 @@ function ReceiveTab() {
                 placeholder="在此粘贴收到的密文..."
                 value={ciphertext}
                 onChange={(e) => {
-                  setCiphertext(e.target.value)
-                  setPlaintext("")
-                  setError("")
+                  setCiphertext(e.target.value);
+                  setPlaintext("");
+                  setError("");
                 }}
                 rows={4}
                 className="font-mono text-xs"
               />
-              <Button
-                onClick={handleDecrypt}
-                disabled={!ciphertext.trim() || decrypting}
-              >
-                <Unlock className="size-4" />{" "}
-                {decrypting ? "解密中..." : "解密"}
+              <Button onClick={handleDecrypt} disabled={!ciphertext.trim() || decrypting}>
+                <Unlock className="size-4" /> {decrypting ? "解密中..." : "解密"}
               </Button>
-              {error && ciphertext && (
-                <p className="text-xs text-destructive">{error}</p>
-              )}
+              {error && ciphertext && <p className="text-xs text-destructive">{error}</p>}
             </CardContent>
           </Card>
         </>
@@ -461,41 +418,29 @@ function ReceiveTab() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="rounded-md bg-muted p-4 whitespace-pre-wrap">
-              {plaintext}
-            </div>
+            <div className="rounded-md bg-muted p-4 whitespace-pre-wrap">{plaintext}</div>
             <CopyButton text={plaintext} label="复制解密内容" />
           </CardContent>
         </Card>
       )}
     </div>
-  )
+  );
 }
 
 function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme } = useTheme();
   const next: Record<string, "dark" | "light" | "system"> = {
     system: "light",
     light: "dark",
     dark: "system",
-  }
-  const Icon = theme === "system" ? Monitor : theme === "light" ? Sun : Moon
-  const label =
-    theme === "system"
-      ? "跟随系统"
-      : theme === "light"
-        ? "浅色模式"
-        : "深色模式"
+  };
+  const Icon = theme === "system" ? Monitor : theme === "light" ? Sun : Moon;
+  const label = theme === "system" ? "跟随系统" : theme === "light" ? "浅色模式" : "深色模式";
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setTheme(next[theme])}
-      title={label}
-    >
+    <Button variant="ghost" size="icon" onClick={() => setTheme(next[theme])} title={label}>
       <Icon className="size-4" />
     </Button>
-  )
+  );
 }
 
 export default function App() {
@@ -553,5 +498,5 @@ export default function App() {
         </p>
       </footer>
     </div>
-  )
+  );
 }
