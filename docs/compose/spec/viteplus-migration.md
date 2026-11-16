@@ -1,6 +1,6 @@
 ---
 feature: viteplus-migration
-status: in-progress
+status: delivered
 updated: 2026-11-17
 source: feat/viteplus
 ---
@@ -9,7 +9,9 @@ source: feat/viteplus
 
 ## Report
 
-[Not finalized yet]
+**What was built** — 工具链迁移到 Vite+ 1.6.0 + pnpm 12。pnpm 替代 bun：不声明 `packageManager`，本地由 vp 按 lockfile 提供最新 pnpm（当前 12.21.0），CF 构建用 `wrangler.toml` 的 `PNPM_VERSION = "12.21.0"` 锁定。`vite.config.ts` 按 `vp create` React 模板（`fmt: {}` 使用 Oxfmt 默认、无 ignorePatterns；lint 仅模板规则 + shadcn ui 一条 override，typeAware/typeCheck 覆盖 `src/`）。移除 ESLint/Prettier 及其依赖与配置；全仓按 Oxfmt 默认重排（单独 style 提交）；新增 `vp staged` pre-commit hook。Cloudflare Pages 构建命令需在 Dashboard 改为 `pnpm run build`。`react-hooks` 类规则由 oxlint 默认 correctness 类别覆盖。
+
+**Verification** — `vp install --frozen-lockfile` PASS（无 `packageManager`，vp 选中 pnpm 12.21.0）；`vp check` PASS（26 文件格式正确，14 文件 0 lint/type 问题；注入类型错误探针确认 typeCheck 覆盖 `src/`）；`vp run build` PASS（`tsc -b` + `vp build` 2/2，产出 `dist/`）；`vp dev` 冒烟 200；干净副本 `CI=true pnpm install --frozen-lockfile` + `pnpm run build` PASS；提交时 pre-commit `vp staged` 生效。独立 review：可合并，无 critical。
 
 ## [S1] Problem
 
@@ -58,13 +60,14 @@ source: feat/viteplus
 
 ## Tasks
 
-- [ ] T1: 依赖与包管理切换到 pnpm + vite-plus — acceptance: `vp install` 生成 `pnpm-lock.yaml`，无 `bun.lock`，无 `packageManager` 时 vp 选中 pnpm (covers: S2.1)
-- [ ] T2: 最佳实践 vite.config.ts 与删除旧配置 — acceptance: `vp check` 0 error，配置无逐条翻译的 rules/globals (covers: S2.2, S2.3) (depends: T1)
-- [ ] T3: 全仓库按 Oxfmt 默认重新格式化 — acceptance: `vp fmt --check` 通过 (depends: T2)
-- [ ] T4: scripts、hooks、wrangler 调整 — acceptance: `vp run build` 产出 `dist/`，`.vite-hooks/pre-commit` 存在 (covers: S2.3, S2.4) (depends: T1)
-- [ ] T5: 文档同步 — acceptance: AGENTS.md/README.md 不再引用 bun/eslint/prettier (covers: S2.5)
+- [x] T1: 依赖与包管理切换到 pnpm + vite-plus — acceptance: `vp install` 生成 `pnpm-lock.yaml`，无 `bun.lock`，无 `packageManager` 时 vp 选中 pnpm (covers: S2.1)
+- [x] T2: 最佳实践 vite.config.ts 与删除旧配置 — acceptance: `vp check` 0 error，配置无逐条翻译的 rules/globals (covers: S2.2, S2.3) (depends: T1)
+- [x] T3: 全仓库按 Oxfmt 默认重新格式化 — acceptance: `vp fmt --check` 通过 (depends: T2)
+- [x] T4: scripts、hooks、wrangler 调整 — acceptance: `vp run build` 产出 `dist/`，`.vite-hooks/pre-commit` 存在 (covers: S2.3, S2.4) (depends: T1)
+- [x] T5: 文档同步 — acceptance: AGENTS.md/README.md 不再引用 bun/eslint/prettier (covers: S2.5)
 
 ## Journey log
 
 - 工作区：用户指定 `without worktree`，直接在主 checkout 建 `feat/viteplus` 分支，不使用 `.worktrees/`。
 - 迁移形态参考 doggy-less（同款工具链刚验证过）：本项目无 `functions/`，故 `fmt` 无 `ignorePatterns`、typeCheck 只覆盖 `src/`；脚本也更简单（无 `dev:cf`/`dev:react`）。
+- `vp fmt` 在 `vite.config.ts` 无 `fmt` 字段时提示 "No config found"，补 `fmt: {}` 显式声明默认风格后消除。`vp check` 会先报格式问题再报 lint/type，注入类型错误探针必须格式正确才能验证 typeCheck 覆盖。
