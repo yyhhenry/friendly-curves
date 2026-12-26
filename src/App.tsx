@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -181,7 +181,20 @@ function ReceiveTab() {
   const [keyPair, setKeyPair] = useState<{
     privateKey: Uint8Array;
     publicKey: Uint8Array;
-  } | null>(null);
+  } | null>(() => {
+    try {
+      const stored = localStorage.getItem(LOCALSTORAGE_KEY);
+      if (stored) {
+        const privKey = base64ToPrivateKey(stored);
+        if (privKey.length === 32) {
+          return { privateKey: privKey, publicKey: getPublicKeyFromPrivate(privKey) };
+        }
+      }
+    } catch {
+      /* ignore invalid data */
+    }
+    return null;
+  });
   const [showPrivateKey, setShowPrivateKey] = useState(false);
   const [privateKeyInput, setPrivateKeyInput] = useState("");
   const [ciphertext, setCiphertext] = useState("");
@@ -198,21 +211,6 @@ function ReceiveTab() {
     setPlaintext("");
     setError("");
     setRestoreMode(false);
-  }, []);
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(LOCALSTORAGE_KEY);
-      if (stored) {
-        const privKey = base64ToPrivateKey(stored);
-        if (privKey.length === 32) {
-          const pubKey = getPublicKeyFromPrivate(privKey);
-          setKeyPair({ privateKey: privKey, publicKey: pubKey });
-        }
-      }
-    } catch {
-      /* ignore invalid data */
-    }
   }, []);
 
   const handleGenerate = () => {
